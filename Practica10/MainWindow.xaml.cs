@@ -79,20 +79,14 @@ namespace Practica10
                 return;
             }
 
-            ArrayProcessor processor = new ArrayProcessor(originalArray);
+            int[] arrayToProcess = (int[])originalArray.Clone();
+
+            ArrayProcessor processor = new ArrayProcessor(arrayToProcess);
             swappedArray = processor.SwapMinMax();
 
-            // Обновляем отображаемые значения
-            for (int i = 0; i < arrayItems.Count; i++)
-            {
-                arrayItems[i].Value = swappedArray[i];
-            }
-
-            // Отображаем информацию о замене
             SwapInfoText.Text = processor.GetSwapInfo();
 
-            StatusText.Text = "Минимальный и максимальный элементы поменяны местами.";
-            UpdateArrayInfo();
+            StatusText.Text = "Минимальный и максимальный элементы поменяны местами во втором графике.";
             DrawGraphs();
         }
 
@@ -105,14 +99,14 @@ namespace Practica10
                 return;
             }
 
-            // Обновляем массивы из UI
             for (int i = 0; i < arrayItems.Count; i++)
             {
                 originalArray[i] = arrayItems[i].Value;
-                swappedArray[i] = arrayItems[i].Value;
             }
 
-            StatusText.Text = "Графики обновлены.";
+            swappedArray = (int[])originalArray.Clone();
+
+            StatusText.Text = "Графики обновлены. Исходный массив сохранен.";
             UpdateArrayInfo();
             DrawGraphs();
         }
@@ -121,6 +115,12 @@ namespace Practica10
         {
             if (arrayItems.Count > 0)
             {
+                for (int i = 0; i < arrayItems.Count; i++)
+                {
+                    originalArray[i] = arrayItems[i].Value;
+                }
+                swappedArray = (int[])originalArray.Clone();
+
                 UpdateArrayInfo();
                 DrawGraphs();
             }
@@ -129,12 +129,6 @@ namespace Practica10
         private void UpdateArrayInfo()
         {
             if (arrayItems.Count == 0) return;
-
-            // Обновляем массивы из UI
-            for (int i = 0; i < arrayItems.Count; i++)
-            {
-                originalArray[i] = arrayItems[i].Value;
-            }
 
             ArrayProcessor processor = new ArrayProcessor(originalArray);
 
@@ -150,7 +144,7 @@ namespace Practica10
             if (arrayItems.Count == 0) return;
 
             DrawGraph(OriginalGraphCanvas, originalArray, Brushes.Green, "Исходный массив");
-            DrawGraph(SwappedGraphCanvas, swappedArray, Brushes.Orange, "После замены");
+            DrawGraph(SwappedGraphCanvas, swappedArray, Brushes.Orange, "После замены min и max");
         }
 
         private void DrawGraph(Canvas canvas, int[] array, Brush color, string title)
@@ -168,7 +162,6 @@ namespace Practica10
                 canvasHeight = 300;
             }
 
-            // Находим минимальное и максимальное значение для масштабирования
             int minValue = int.MaxValue;
             int maxValue = int.MinValue;
 
@@ -178,7 +171,6 @@ namespace Practica10
                 if (value > maxValue) maxValue = value;
             }
 
-            // Если все значения одинаковые, добавляем немного диапазона
             if (minValue == maxValue)
             {
                 minValue -= 1;
@@ -189,16 +181,18 @@ namespace Practica10
             double xStep = (canvasWidth - 40) / (array.Length - 1);
             double yScale = (canvasHeight - 80) / valueRange;
 
-            // Рисуем оси
             DrawAxis(canvas, canvasWidth, canvasHeight);
 
-            // Рисуем график
             Polyline polyline = new Polyline
             {
                 Stroke = color,
                 StrokeThickness = 2,
                 Points = new PointCollection()
             };
+
+            ArrayProcessor processor = new ArrayProcessor(array);
+            int minIdx = processor.GetMinIndex();
+            int maxIdx = processor.GetMaxIndex();
 
             for (int i = 0; i < array.Length; i++)
             {
@@ -207,33 +201,46 @@ namespace Practica10
 
                 polyline.Points.Add(new Point(x, y));
 
-                // Добавляем точки
+                Brush pointBrush = color;
+                if (i == minIdx && i == maxIdx)
+                {
+                    pointBrush = Brushes.Purple;
+                }
+                else if (i == minIdx)
+                {
+                    pointBrush = Brushes.Red;
+                }
+                else if (i == maxIdx)
+                {
+                    pointBrush = Brushes.Blue;
+                }
+
                 Ellipse point = new Ellipse
                 {
-                    Width = 6,
-                    Height = 6,
-                    Fill = color,
+                    Width = 8,
+                    Height = 8,
+                    Fill = pointBrush,
                     Stroke = Brushes.Black,
                     StrokeThickness = 1
                 };
 
-                Canvas.SetLeft(point, x - 3);
-                Canvas.SetTop(point, y - 3);
+                Canvas.SetLeft(point, x - 4);
+                Canvas.SetTop(point, y - 4);
                 canvas.Children.Add(point);
 
-                // Добавляем подписи значений
                 TextBlock valueText = new TextBlock
                 {
                     Text = array[i].ToString(),
                     FontSize = 10,
-                    Foreground = Brushes.Black
+                    Foreground = Brushes.Black,
+                    Background = Brushes.White,
+                    Padding = new Thickness(2)
                 };
 
-                Canvas.SetLeft(valueText, x - 10);
-                Canvas.SetTop(valueText, y - 20);
+                Canvas.SetLeft(valueText, x - 12);
+                Canvas.SetTop(valueText, y - 25);
                 canvas.Children.Add(valueText);
 
-                // Добавляем подписи индексов
                 TextBlock indexText = new TextBlock
                 {
                     Text = i.ToString(),
@@ -244,11 +251,29 @@ namespace Practica10
                 Canvas.SetLeft(indexText, x - 5);
                 Canvas.SetTop(indexText, canvasHeight - 35);
                 canvas.Children.Add(indexText);
+
+                if (i == minIdx || i == maxIdx)
+                {
+                    string label = i == minIdx ? "MIN" : "MAX";
+                    Brush labelColor = i == minIdx ? Brushes.Red : Brushes.Blue;
+
+                    TextBlock specialLabel = new TextBlock
+                    {
+                        Text = label,
+                        FontSize = 9,
+                        FontWeight = FontWeights.Bold,
+                        Foreground = labelColor,
+                        Background = Brushes.White
+                    };
+
+                    Canvas.SetLeft(specialLabel, x - 10);
+                    Canvas.SetTop(specialLabel, y + 5);
+                    canvas.Children.Add(specialLabel);
+                }
             }
 
             canvas.Children.Add(polyline);
 
-            // Добавляем заголовок
             TextBlock titleText = new TextBlock
             {
                 Text = title,
@@ -258,14 +283,15 @@ namespace Practica10
                 HorizontalAlignment = HorizontalAlignment.Center
             };
 
-            Canvas.SetLeft(titleText, canvasWidth / 2 - 50);
+            Canvas.SetLeft(titleText, canvasWidth / 2 - 60);
             Canvas.SetTop(titleText, 10);
             canvas.Children.Add(titleText);
         }
 
+   
+
         private void DrawAxis(Canvas canvas, double width, double height)
         {
-            // Ось X
             Line xAxis = new Line
             {
                 X1 = 30,
@@ -277,7 +303,6 @@ namespace Practica10
             };
             canvas.Children.Add(xAxis);
 
-            // Ось Y
             Line yAxis = new Line
             {
                 X1 = 30,
@@ -289,7 +314,6 @@ namespace Practica10
             };
             canvas.Children.Add(yAxis);
 
-            // Стрелки
             Polygon xArrow = new Polygon
             {
                 Points = new PointCollection
@@ -314,7 +338,6 @@ namespace Practica10
             };
             canvas.Children.Add(yArrow);
 
-            // Подписи осей
             TextBlock xLabel = new TextBlock
             {
                 Text = "Индекс",
@@ -340,7 +363,6 @@ namespace Practica10
         }
     }
 
-    // Класс для работы с массивом
     public class ArrayProcessor
     {
         private int[] array;
@@ -383,7 +405,6 @@ namespace Practica10
 
             int[] result = (int[])array.Clone();
 
-            // Меняем местами min и max
             int temp = result[minIndex];
             result[minIndex] = result[maxIndex];
             result[maxIndex] = temp;
@@ -396,7 +417,7 @@ namespace Practica10
             if (array == null || array.Length == 0)
                 return "Массив пуст";
 
-            return $"Замена выполнена: элемент [{minIndex}] = {array[minIndex]} ↔ элемент [{maxIndex}] = {array[maxIndex]}";
+            return $"Замена выполнена во втором графике: элемент [{minIndex}] = {array[minIndex]} ↔ элемент [{maxIndex}] = {array[maxIndex]}";
         }
 
         public int GetMinValue() => array != null && array.Length > 0 ? array[minIndex] : 0;
@@ -418,7 +439,6 @@ namespace Practica10
         public double GetAverage() => array != null && array.Length > 0 ? (double)GetSum() / array.Length : 0;
     }
 
-    // Класс для отображения элемента массива
     public class ArrayItem : NotifyPropertyChanged
     {
         private int index;
@@ -437,7 +457,6 @@ namespace Practica10
         }
     }
 
-    // Базовый класс для уведомлений об изменении свойств
     public class NotifyPropertyChanged : System.ComponentModel.INotifyPropertyChanged
     {
         public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
