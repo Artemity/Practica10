@@ -10,450 +10,266 @@ namespace Practica10
     public partial class MainWindow : Window
     {
         private ObservableCollection<ArrayItem> arrayItems;
-        private Random random;
+        private Random random = new Random();
         private int[] originalArray;
         private int[] swappedArray;
 
         public MainWindow()
         {
             InitializeComponent();
-            random = new Random();
             arrayItems = new ObservableCollection<ArrayItem>();
             ArrayItemsControl.ItemsSource = arrayItems;
         }
 
         private void CreateArrayBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (int.TryParse(SizeTextBox.Text, out int size) && size > 0 && size <= 100)
+            if (!int.TryParse(SizeTextBox.Text, out int size) || size < 1 || size > 100)
             {
-                arrayItems.Clear();
-                originalArray = new int[size];
-                swappedArray = new int[size];
-
-                for (int i = 0; i < size; i++)
-                {
-                    arrayItems.Add(new ArrayItem { Index = i, Value = 0 });
-                    originalArray[i] = 0;
-                    swappedArray[i] = 0;
-                }
-
-                StatusText.Text = $"Массив размером {size} создан успешно.";
-                UpdateArrayInfo();
-                DrawGraphs();
-            }
-            else
-            {
-                MessageBox.Show("Введите корректный размер массива (1-100)", "Ошибка",
+                MessageBox.Show("Введите размер от 1 до 100", "Ошибка",
                     MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
             }
+
+            arrayItems.Clear();
+            originalArray = new int[size];
+            swappedArray = new int[size];
+
+            for (int i = 0; i < size; i++)
+            {
+                arrayItems.Add(new ArrayItem { Index = i, Value = 0 });
+                originalArray[i] = swappedArray[i] = 0;
+            }
+            UpdateAll();
         }
 
         private void RandomFillBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (arrayItems.Count == 0)
-            {
-                MessageBox.Show("Сначала создайте массив", "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
+            if (!ValidateArray()) return;
 
             for (int i = 0; i < arrayItems.Count; i++)
             {
                 int value = random.Next(-100, 101);
                 arrayItems[i].Value = value;
-                originalArray[i] = value;
-                swappedArray[i] = value;
+                originalArray[i] = swappedArray[i] = value;
             }
-
-            StatusText.Text = "Массив заполнен случайными значениями.";
-            UpdateArrayInfo();
-            DrawGraphs();
+            UpdateAll();
         }
 
         private void SwapMinMaxBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (arrayItems.Count == 0)
-            {
-                MessageBox.Show("Сначала создайте массив", "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
+            if (!ValidateArray()) return;
 
-            int[] arrayToProcess = (int[])originalArray.Clone();
-
-            ArrayProcessor processor = new ArrayProcessor(arrayToProcess);
+            var processor = new ArrayProcessor(originalArray);
             swappedArray = processor.SwapMinMax();
-
             SwapInfoText.Text = processor.GetSwapInfo();
-
-            StatusText.Text = "Минимальный и максимальный элементы поменяны местами во втором графике.";
-            DrawGraphs();
-        }
-
-        private void UpdateGraphsBtn_Click(object sender, RoutedEventArgs e)
-        {
-            if (arrayItems.Count == 0)
-            {
-                MessageBox.Show("Сначала создайте массив", "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            for (int i = 0; i < arrayItems.Count; i++)
-            {
-                originalArray[i] = arrayItems[i].Value;
-            }
-
-            swappedArray = (int[])originalArray.Clone();
-
-            StatusText.Text = "Графики обновлены. Исходный массив сохранен.";
-            UpdateArrayInfo();
             DrawGraphs();
         }
 
         private void ArrayItem_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (arrayItems.Count > 0)
-            {
-                for (int i = 0; i < arrayItems.Count; i++)
-                {
-                    originalArray[i] = arrayItems[i].Value;
-                }
-                swappedArray = (int[])originalArray.Clone();
+            if (arrayItems.Count == 0) return;
 
-                UpdateArrayInfo();
-                DrawGraphs();
+            for (int i = 0; i < arrayItems.Count; i++)
+                originalArray[i] = arrayItems[i].Value;
+
+            swappedArray = (int[])originalArray.Clone();
+            UpdateAll();
+        }
+
+        private bool ValidateArray()
+        {
+            if (arrayItems.Count == 0)
+            {
+                MessageBox.Show("Сначала создайте массив", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
             }
+            return true;
+        }
+
+        private void UpdateAll()
+        {
+            UpdateArrayInfo();
+            DrawGraphs();
         }
 
         private void UpdateArrayInfo()
         {
             if (arrayItems.Count == 0) return;
 
-            ArrayProcessor processor = new ArrayProcessor(originalArray);
-
-            ArrayInfoText.Text = $"Размер массива: {arrayItems.Count}";
-            MinElementText.Text = $"Минимальный элемент: {processor.GetMinValue()} (индекс: {processor.GetMinIndex()})";
-            MaxElementText.Text = $"Максимальный элемент: {processor.GetMaxValue()} (индекс: {processor.GetMaxIndex()})";
-            SumText.Text = $"Сумма элементов: {processor.GetSum()}";
-            AverageText.Text = $"Среднее значение: {processor.GetAverage():F2}";
+            var processor = new ArrayProcessor(originalArray);
+            ArrayInfoText.Text = $"Размер: {arrayItems.Count}";
+            MinElementText.Text = $"Min: {processor.GetMinValue()} (индекс {processor.GetMinIndex()})";
+            MaxElementText.Text = $"Max: {processor.GetMaxValue()} (индекс {processor.GetMaxIndex()})";
+            SumText.Text = $"Сумма: {processor.GetSum()}";
+            AverageText.Text = $"Среднее: {processor.GetAverage():F2}";
         }
 
         private void DrawGraphs()
         {
-            if (arrayItems.Count == 0) return;
-
-            DrawGraph(OriginalGraphCanvas, originalArray, Brushes.Green, "Исходный массив");
-            DrawGraph(SwappedGraphCanvas, swappedArray, Brushes.Orange, "После замены min и max");
+            DrawGraph(OriginalGraphCanvas, originalArray, Brushes.Green);
+            DrawGraph(SwappedGraphCanvas, swappedArray, Brushes.Orange);
         }
 
-        private void DrawGraph(Canvas canvas, int[] array, Brush color, string title)
+        private void DrawGraph(Canvas canvas, int[] array, Brush color)
         {
             canvas.Children.Clear();
-
             if (array == null || array.Length == 0) return;
 
-            double canvasWidth = canvas.ActualWidth;
-            double canvasHeight = canvas.ActualHeight;
+            double width = canvas.ActualWidth;
+            double height = canvas.ActualHeight;
+            if (width == 0 || height == 0) return;
 
-            if (canvasWidth == 0 || canvasHeight == 0)
+            // Находим min и max значения
+            int min = int.MaxValue, max = int.MinValue;
+            foreach (int val in array)
             {
-                canvasWidth = 400;
-                canvasHeight = 300;
+                if (val < min) min = val;
+                if (val > max) max = val;
             }
+            if (min == max) { min--; max++; }
 
-            int minValue = int.MaxValue;
-            int maxValue = int.MinValue;
+            // Масштабирование
+            double xStep = (width - 40) / Math.Max(1, array.Length - 1);
+            double yScale = (height - 40) / (max - min);
 
-            foreach (int value in array)
-            {
-                if (value < minValue) minValue = value;
-                if (value > maxValue) maxValue = value;
-            }
+            // Оси
+            DrawAxis(canvas, width, height);
 
-            if (minValue == maxValue)
-            {
-                minValue -= 1;
-                maxValue += 1;
-            }
-
-            double valueRange = maxValue - minValue;
-            double xStep = (canvasWidth - 40) / (array.Length - 1);
-            double yScale = (canvasHeight - 80) / valueRange;
-
-            DrawAxis(canvas, canvasWidth, canvasHeight);
-
-            Polyline polyline = new Polyline
-            {
-                Stroke = color,
-                StrokeThickness = 2,
-                Points = new PointCollection()
-            };
-
-            ArrayProcessor processor = new ArrayProcessor(array);
-            int minIdx = processor.GetMinIndex();
-            int maxIdx = processor.GetMaxIndex();
-
+            // Линия графика
+            var points = new PointCollection();
             for (int i = 0; i < array.Length; i++)
             {
-                double x = 30 + i * xStep;
-                double y = canvasHeight - 50 - (array[i] - minValue) * yScale;
+                double x = 20 + i * xStep;
+                double y = height - 20 - (array[i] - min) * yScale;
+                points.Add(new Point(x, y));
 
-                polyline.Points.Add(new Point(x, y));
-
-                Brush pointBrush = color;
-                if (i == minIdx && i == maxIdx)
+                // Точка
+                var ellipse = new Ellipse
                 {
-                    pointBrush = Brushes.Purple;
-                }
-                else if (i == minIdx)
-                {
-                    pointBrush = Brushes.Red;
-                }
-                else if (i == maxIdx)
-                {
-                    pointBrush = Brushes.Blue;
-                }
-
-                Ellipse point = new Ellipse
-                {
-                    Width = 8,
-                    Height = 8,
-                    Fill = pointBrush,
-                    Stroke = Brushes.Black,
-                    StrokeThickness = 1
+                    Width = 6,
+                    Height = 6,
+                    Fill = color,
+                    Stroke = Brushes.Black
                 };
+                Canvas.SetLeft(ellipse, x - 3);
+                Canvas.SetTop(ellipse, y - 3);
+                canvas.Children.Add(ellipse);
 
-                Canvas.SetLeft(point, x - 4);
-                Canvas.SetTop(point, y - 4);
-                canvas.Children.Add(point);
-
-                TextBlock valueText = new TextBlock
+                // Подпись значения
+                if (array.Length <= 20) // Не перегружать при большом массиве
                 {
-                    Text = array[i].ToString(),
-                    FontSize = 10,
-                    Foreground = Brushes.Black,
-                    Background = Brushes.White,
-                    Padding = new Thickness(2)
-                };
-
-                Canvas.SetLeft(valueText, x - 12);
-                Canvas.SetTop(valueText, y - 25);
-                canvas.Children.Add(valueText);
-
-                TextBlock indexText = new TextBlock
-                {
-                    Text = i.ToString(),
-                    FontSize = 10,
-                    Foreground = Brushes.Black
-                };
-
-                Canvas.SetLeft(indexText, x - 5);
-                Canvas.SetTop(indexText, canvasHeight - 35);
-                canvas.Children.Add(indexText);
-
-                if (i == minIdx || i == maxIdx)
-                {
-                    string label = i == minIdx ? "MIN" : "MAX";
-                    Brush labelColor = i == minIdx ? Brushes.Red : Brushes.Blue;
-
-                    TextBlock specialLabel = new TextBlock
+                    var text = new TextBlock
                     {
-                        Text = label,
+                        Text = array[i].ToString(),
                         FontSize = 9,
-                        FontWeight = FontWeights.Bold,
-                        Foreground = labelColor,
-                        Background = Brushes.White
+                        Foreground = Brushes.Black
                     };
-
-                    Canvas.SetLeft(specialLabel, x - 10);
-                    Canvas.SetTop(specialLabel, y + 5);
-                    canvas.Children.Add(specialLabel);
+                    Canvas.SetLeft(text, x - 10);
+                    Canvas.SetTop(text, y - 20);
+                    canvas.Children.Add(text);
                 }
             }
 
-            canvas.Children.Add(polyline);
-
-            TextBlock titleText = new TextBlock
+            var polyline = new Polyline
             {
-                Text = title,
-                FontSize = 12,
-                FontWeight = FontWeights.Bold,
-                Foreground = Brushes.Black,
-                HorizontalAlignment = HorizontalAlignment.Center
+                Points = points,
+                Stroke = color,
+                StrokeThickness = 2
             };
-
-            Canvas.SetLeft(titleText, canvasWidth / 2 - 60);
-            Canvas.SetTop(titleText, 10);
-            canvas.Children.Add(titleText);
+            canvas.Children.Insert(0, polyline);
         }
-
-   
 
         private void DrawAxis(Canvas canvas, double width, double height)
         {
-            Line xAxis = new Line
+            // Ось X
+            var xAxis = new Line
             {
-                X1 = 30,
-                Y1 = height - 50,
-                X2 = width - 10,
-                Y2 = height - 50,
+                X1 = 20,
+                Y1 = height - 20,
+                X2 = width,
+                Y2 = height - 20,
                 Stroke = Brushes.Black,
-                StrokeThickness = 2
+                StrokeThickness = 1
             };
             canvas.Children.Add(xAxis);
 
-            Line yAxis = new Line
+            // Ось Y
+            var yAxis = new Line
             {
-                X1 = 30,
-                Y1 = 30,
-                X2 = 30,
-                Y2 = height - 50,
+                X1 = 20,
+                Y1 = 20,
+                X2 = 20,
+                Y2 = height - 20,
                 Stroke = Brushes.Black,
-                StrokeThickness = 2
+                StrokeThickness = 1
             };
             canvas.Children.Add(yAxis);
-
-            Polygon xArrow = new Polygon
-            {
-                Points = new PointCollection
-                {
-                    new Point(width - 10, height - 50),
-                    new Point(width - 20, height - 45),
-                    new Point(width - 20, height - 55)
-                },
-                Fill = Brushes.Black
-            };
-            canvas.Children.Add(xArrow);
-
-            Polygon yArrow = new Polygon
-            {
-                Points = new PointCollection
-                {
-                    new Point(30, 30),
-                    new Point(25, 40),
-                    new Point(35, 40)
-                },
-                Fill = Brushes.Black
-            };
-            canvas.Children.Add(yArrow);
-
-            TextBlock xLabel = new TextBlock
-            {
-                Text = "Индекс",
-                FontSize = 11,
-                FontWeight = FontWeights.Bold,
-                Foreground = Brushes.Black
-            };
-            Canvas.SetLeft(xLabel, width - 40);
-            Canvas.SetTop(xLabel, height - 45);
-            canvas.Children.Add(xLabel);
-
-            TextBlock yLabel = new TextBlock
-            {
-                Text = "Значение",
-                FontSize = 11,
-                FontWeight = FontWeights.Bold,
-                Foreground = Brushes.Black,
-                RenderTransform = new RotateTransform(-90)
-            };
-            Canvas.SetLeft(yLabel, 5);
-            Canvas.SetTop(yLabel, height / 2 - 30);
-            canvas.Children.Add(yLabel);
         }
     }
 
     public class ArrayProcessor
     {
-        private int[] array;
-        private int minIndex;
-        private int maxIndex;
+        private readonly int[] array;
+        private int minIndex, maxIndex;
 
         public ArrayProcessor(int[] array)
         {
-            this.array = array;
+            this.array = array ?? new int[0];
             FindMinMax();
         }
 
         private void FindMinMax()
         {
-            if (array == null || array.Length == 0)
-            {
-                minIndex = maxIndex = -1;
-                return;
-            }
+            if (array.Length == 0) return;
 
             minIndex = maxIndex = 0;
-
             for (int i = 1; i < array.Length; i++)
             {
-                if (array[i] < array[minIndex])
-                {
-                    minIndex = i;
-                }
-                if (array[i] > array[maxIndex])
-                {
-                    maxIndex = i;
-                }
+                if (array[i] < array[minIndex]) minIndex = i;
+                if (array[i] > array[maxIndex]) maxIndex = i;
             }
         }
 
         public int[] SwapMinMax()
         {
-            if (array == null || array.Length == 0)
-                return array;
+            if (array.Length == 0) return array;
 
-            int[] result = (int[])array.Clone();
-
-            int temp = result[minIndex];
-            result[minIndex] = result[maxIndex];
-            result[maxIndex] = temp;
-
+            var result = (int[])array.Clone();
+            (result[minIndex], result[maxIndex]) = (result[maxIndex], result[minIndex]);
             return result;
         }
 
-        public string GetSwapInfo()
-        {
-            if (array == null || array.Length == 0)
-                return "Массив пуст";
+        public string GetSwapInfo() =>
+            array.Length > 0
+                ? $"Замена: [{minIndex}]={array[minIndex]} ↔ [{maxIndex}]={array[maxIndex]}"
+                : "Массив пуст";
 
-            return $"Замена выполнена во втором графике: элемент [{minIndex}] = {array[minIndex]} ↔ элемент [{maxIndex}] = {array[maxIndex]}";
-        }
-
-        public int GetMinValue() => array != null && array.Length > 0 ? array[minIndex] : 0;
-        public int GetMaxValue() => array != null && array.Length > 0 ? array[maxIndex] : 0;
+        public int GetMinValue() => array.Length > 0 ? array[minIndex] : 0;
+        public int GetMaxValue() => array.Length > 0 ? array[maxIndex] : 0;
         public int GetMinIndex() => minIndex;
         public int GetMaxIndex() => maxIndex;
+
         public int GetSum()
         {
             int sum = 0;
-            if (array != null)
-            {
-                foreach (int value in array)
-                {
-                    sum += value;
-                }
-            }
+            foreach (int val in array) sum += val;
             return sum;
         }
-        public double GetAverage() => array != null && array.Length > 0 ? (double)GetSum() / array.Length : 0;
+
+        public double GetAverage() =>
+            array.Length > 0 ? (double)GetSum() / array.Length : 0;
     }
 
     public class ArrayItem : NotifyPropertyChanged
     {
-        private int index;
-        private int value;
+        public int Index { get; set; }
 
-        public int Index
-        {
-            get => index;
-            set { index = value; OnPropertyChanged(); }
-        }
-
+        private int _value;
         public int Value
         {
-            get => this.value;
-            set { this.value = value; OnPropertyChanged(); }
+            get => _value;
+            set { _value = value; OnPropertyChanged(); }
         }
     }
 
@@ -461,9 +277,9 @@ namespace Practica10
     {
         public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
 
-        protected virtual void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string propertyName = null)
+        protected void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string name = null)
         {
-            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(name));
         }
     }
 }

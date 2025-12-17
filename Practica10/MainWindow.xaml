@@ -1,171 +1,107 @@
 ﻿<Window x:Class="Practica10.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Practica10"
-        mc:Ignorable="d"
         Title="Работа с одномерным массивом - Вариант 10" 
-        Height="700" Width="1000"
+        Height="650" Width="900"
         WindowStartupLocation="CenterScreen">
 
-    <Window.Resources>
-        <Style TargetType="Button">
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="Padding" Value="10,5"/>
-            <Setter Property="FontSize" Value="14"/>
-        </Style>
-        <Style TargetType="TextBlock">
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="FontSize" Value="14"/>
-        </Style>
-        <Style TargetType="TextBox">
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-    </Window.Resources>
-
-    <Grid>
+    <Grid Margin="5">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- Заголовок -->
+        <TextBlock Grid.Row="0" Text="Работа с одномерным массивом" 
+                   FontSize="18" FontWeight="Bold" 
+                   HorizontalAlignment="Center" Margin="5"/>
+
         <!-- Панель управления -->
-        <Border Grid.Row="0" Background="#f0f0f0" Padding="10">
-            <StackPanel>
-                <TextBlock Text="Работа с одномерным массивом" 
-                          FontSize="18" FontWeight="Bold" 
-                          HorizontalAlignment="Center" Margin="0,0,0,10"/>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="5">
+            <TextBlock Text="Размер:" VerticalAlignment="Center" Margin="5"/>
+            <TextBox x:Name="SizeTextBox" Width="50" Text="10" Margin="5"/>
+            <Button x:Name="CreateArrayBtn" Content="Создать" 
+                    Click="CreateArrayBtn_Click" Margin="5" Padding="10,5"/>
+            <Button x:Name="RandomFillBtn" Content="Случайно" 
+                    Click="RandomFillBtn_Click" Margin="5" Padding="10,5"/>
+            <Button x:Name="SwapMinMaxBtn" Content="Поменять min/max" 
+                    Click="SwapMinMaxBtn_Click" Margin="5" Padding="10,5"/>
+        </StackPanel>
 
-                <WrapPanel>
-                    <TextBlock Text="Размер массива (M):" VerticalAlignment="Center"/>
-                    <TextBox x:Name="SizeTextBox" Width="80" Text="10"/>
-                    <Button x:Name="CreateArrayBtn" Content="Создать массив" 
-                            Click="CreateArrayBtn_Click" Background="#4CAF50" Foreground="White"/>
-                    <Button x:Name="RandomFillBtn" Content="Заполнить случайно" 
-                            Click="RandomFillBtn_Click" Background="#2196F3" Foreground="White"/>
-                    <Button x:Name="SwapMinMaxBtn" Content="Поменять min и max местами" 
-                            Click="SwapMinMaxBtn_Click" Background="#FF9800" Foreground="White"/>
-                    <Button x:Name="UpdateGraphsBtn" Content="Обновить графики" 
-                            Click="UpdateGraphsBtn_Click" Background="#9C27B0" Foreground="White"/>
-                </WrapPanel>
+        <!-- Массив и информация -->
+        <Grid Grid.Row="2" Margin="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-                <TextBlock x:Name="StatusText" Margin="0,5" Foreground="Green"/>
-            </StackPanel>
-        </Border>
+            <!-- Массив -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="ArrayItemsControl">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
 
-        <!-- Массив и редактирование -->
-        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="0,1,0,0">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="2">
+                                <TextBlock Text="{Binding Index}" 
+                                           HorizontalAlignment="Center"
+                                           Background="LightGray" Padding="2"/>
+                                <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" 
+                                         Width="60" TextAlignment="Center"
+                                         TextChanged="ArrayItem_TextChanged"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
 
-                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl x:Name="ArrayItemsControl" Margin="10">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="#ccc" BorderThickness="1" 
-                                        Margin="3" Background="White">
-                                    <Grid Width="80">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="*"/>
-                                        </Grid.RowDefinitions>
-
-                                        <TextBlock Grid.Row="0" Text="{Binding Index}" 
-                                                   HorizontalAlignment="Center" 
-                                                   Background="#eee" Padding="3"/>
-                                        <TextBox Grid.Row="1" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" 
-                                                 HorizontalAlignment="Stretch" 
-                                                 HorizontalContentAlignment="Center"
-                                                 Padding="5" BorderThickness="0"
-                                                 TextChanged="ArrayItem_TextChanged"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-
-                <Border Grid.Column="1" Width="200" Background="#f9f9f9" 
-                        BorderBrush="#ccc" BorderThickness="1,0,0,0">
-                    <StackPanel Margin="10">
-                        <TextBlock Text="Информация о массиве:" 
-                                  FontWeight="Bold" Margin="0,0,0,10"/>
-
-                        <TextBlock x:Name="ArrayInfoText"/>
-                        <TextBlock x:Name="MinElementText" Margin="0,10,0,0"/>
-                        <TextBlock x:Name="MaxElementText"/>
-                        <TextBlock x:Name="SumText" Margin="0,10,0,0"/>
-                        <TextBlock x:Name="AverageText"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
-        </Border>
-
-        <!-- Информация о замене -->
-        <Border Grid.Row="2" Background="#e3f2fd" Padding="10">
-            <StackPanel>
-                <TextBlock Text="Информация о замене min и max элементов:" 
-                          FontWeight="Bold"/>
-                <TextBlock x:Name="SwapInfoText"/>
-            </StackPanel>
-        </Border>
+            <!-- Информация -->
+            <Border Grid.Column="1" Margin="10,0,0,0" 
+                    BorderBrush="Gray" BorderThickness="1" Padding="10">
+                <StackPanel>
+                    <TextBlock Text="Информация:" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <TextBlock x:Name="ArrayInfoText"/>
+                    <TextBlock x:Name="MinElementText" Margin="0,5,0,0"/>
+                    <TextBlock x:Name="MaxElementText"/>
+                    <TextBlock x:Name="SumText" Margin="0,5,0,0"/>
+                    <TextBlock x:Name="AverageText"/>
+                </StackPanel>
+            </Border>
+        </Grid>
 
         <!-- Графики -->
-        <Grid Grid.Row="3">
+        <Grid Grid.Row="3" Margin="5">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Исходный массив -->
-            <Border Grid.Column="0" BorderBrush="#ccc" BorderThickness="0,0,1,0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Исходный массив" FontWeight="Bold" Margin="0,0,0,5"/>
+                <Canvas x:Name="OriginalGraphCanvas" Height="200" Background="White"/>
+            </StackPanel>
 
-                    <TextBlock Grid.Row="0" Text="График исходного массива" 
-                              HorizontalAlignment="Center" 
-                              FontWeight="Bold" Padding="10" 
-                              Background="#e8f5e8"/>
+            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                <TextBlock Text="После замены min/max" FontWeight="Bold" Margin="0,0,0,5"/>
+                <Canvas x:Name="SwappedGraphCanvas" Height="200" Background="White"/>
+            </StackPanel>
+        </Grid>
 
-                    <Canvas Grid.Row="1" x:Name="OriginalGraphCanvas" 
-                            Background="White" Margin="10"/>
-                </Grid>
-            </Border>
+        <!-- Статус и информация о замене -->
+        <Grid Grid.Row="4" Margin="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
 
-            <!-- Массив после замены -->
-            <Border Grid.Column="1">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <TextBlock Grid.Row="0" Text="График после замены min и max" 
-                              HorizontalAlignment="Center" 
-                              FontWeight="Bold" Padding="10" 
-                              Background="#fff3e0"/>
-
-                    <Canvas Grid.Row="1" x:Name="SwappedGraphCanvas" 
-                            Background="White" Margin="10"/>
-                </Grid>
-            </Border>
+            <TextBlock x:Name="SwapInfoText" Grid.Column="1" HorizontalAlignment="Right"/>
         </Grid>
     </Grid>
 </Window>
