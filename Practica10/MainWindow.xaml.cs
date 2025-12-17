@@ -120,7 +120,6 @@ namespace Practica10
             double height = canvas.ActualHeight;
             if (width == 0 || height == 0) return;
 
-            // Находим min и max значения
             int min = int.MaxValue, max = int.MinValue;
             foreach (int val in array)
             {
@@ -129,14 +128,11 @@ namespace Practica10
             }
             if (min == max) { min--; max++; }
 
-            // Масштабирование
             double xStep = (width - 40) / Math.Max(1, array.Length - 1);
             double yScale = (height - 40) / (max - min);
 
-            // Оси
             DrawAxis(canvas, width, height);
 
-            // Линия графика
             var points = new PointCollection();
             for (int i = 0; i < array.Length; i++)
             {
@@ -144,7 +140,6 @@ namespace Practica10
                 double y = height - 20 - (array[i] - min) * yScale;
                 points.Add(new Point(x, y));
 
-                // Точка
                 var ellipse = new Ellipse
                 {
                     Width = 6,
@@ -156,8 +151,7 @@ namespace Practica10
                 Canvas.SetTop(ellipse, y - 3);
                 canvas.Children.Add(ellipse);
 
-                // Подпись значения
-                if (array.Length <= 20) // Не перегружать при большом массиве
+                if (array.Length <= 20)
                 {
                     var text = new TextBlock
                     {
@@ -182,7 +176,6 @@ namespace Practica10
 
         private void DrawAxis(Canvas canvas, double width, double height)
         {
-            // Ось X
             var xAxis = new Line
             {
                 X1 = 20,
@@ -194,7 +187,6 @@ namespace Practica10
             };
             canvas.Children.Add(xAxis);
 
-            // Ось Y
             var yAxis = new Line
             {
                 X1 = 20,
