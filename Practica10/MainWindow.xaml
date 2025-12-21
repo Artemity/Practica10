@@ -14,12 +14,10 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Заголовок -->
         <TextBlock Grid.Row="0" Text="Работа с одномерным массивом" 
                    FontSize="18" FontWeight="Bold" 
                    HorizontalAlignment="Center" Margin="5"/>
 
-        <!-- Панель управления -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="5">
             <TextBlock Text="Размер:" VerticalAlignment="Center" Margin="5"/>
             <TextBox x:Name="SizeTextBox" Width="50" Text="10" Margin="5"/>
@@ -31,14 +29,12 @@
                     Click="SwapMinMaxBtn_Click" Margin="5" Padding="10,5"/>
         </StackPanel>
 
-        <!-- Массив и информация -->
         <Grid Grid.Row="2" Margin="5">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Массив -->
             <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
                 <ItemsControl x:Name="ArrayItemsControl">
                     <ItemsControl.ItemsPanel>
@@ -62,7 +58,6 @@
                 </ItemsControl>
             </ScrollViewer>
 
-            <!-- Информация -->
             <Border Grid.Column="1" Margin="10,0,0,0" 
                     BorderBrush="Gray" BorderThickness="1" Padding="10">
                 <StackPanel>
@@ -76,7 +71,6 @@
             </Border>
         </Grid>
 
-        <!-- Графики -->
         <Grid Grid.Row="3" Margin="5">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -93,8 +87,7 @@
                 <Canvas x:Name="SwappedGraphCanvas" Height="200" Background="White"/>
             </StackPanel>
         </Grid>
-
-        <!-- Статус и информация о замене -->
+        
         <Grid Grid.Row="4" Margin="5">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
